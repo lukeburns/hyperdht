@@ -13,6 +13,8 @@ Built on top of [dht-rpc](https://github.com/mafintosh/dht-rpc).
 The Hyperswarm DHT uses a series of holepunching techniques to make sure connectivity works on most networks,
 and is mainly used to facilitate finding and connecting to peers using end to end encrypted Noise streams.
 
+As of the post-quantum cutover, `hyperdht` defaults to PQ key material and PQ Noise handshakes for peer transport.
+
 ## Usage
 
 To try it out, first instantiate a DHT instance
@@ -37,7 +39,7 @@ server.on('connection', function (socket) {
   process.stdin.pipe(socket).pipe(process.stdout)
 })
 
-// make a ed25519 keypair to listen on
+// make a post-quantum keypair to listen on
 const keyPair = DHT.keyPair()
 
 // this makes the server accept connections on this keypair
@@ -87,7 +89,9 @@ _Note:_ The default bootstrap servers are publicly served on behalf of the commo
 
 Use this method to generate the required keypair for DHT operations.
 
-Returns an object with `{publicKey, secretKey}`. `publicKey` holds a public key buffer, `secretKey` holds a private key buffer.
+Returns an object with `{ publicKey, secretKey }` where both buffers contain post-quantum key material.
+
+Current keypairs also expose transport fields (`transportPublicKey`, `transportSecretKey`) for explicit PQ transport orchestration.
 
 If you pass any options they are forwarded to dht-rpc.
 
@@ -172,7 +176,9 @@ Emitted when the server is fully closed.
 
 Connect to a remote server. Similar to `createServer` this performs UDP holepunching for P2P connectivity.
 
-The remote public key can be encoded as either a buffer, a hex string or a z-base32 string.
+The remote public key can be passed as either a buffer, a hex string or a z-base32 string.
+
+For variable-length PQ keys, prefer passing raw buffers/strings directly instead of legacy fixed-size address wrappers.
 
 Options include:
 

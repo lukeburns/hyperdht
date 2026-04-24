@@ -11,7 +11,7 @@ const Cache = require('xache')
 const Server = require('./lib/server')
 const connect = require('./lib/connect')
 const { FIREWALL, BOOTSTRAP_NODES, KNOWN_NODES, COMMANDS } = require('./lib/constants')
-const { hash, createKeyPair } = require('./lib/crypto')
+const { hash, identityDigest, createKeyPair } = require('./lib/crypto')
 const RawStreamSet = require('./lib/raw-stream-set')
 const ConnectionPool = require('./lib/connection-pool')
 const { STREAM_NOT_CONNECTED } = require('./lib/errors')
@@ -183,7 +183,7 @@ class HyperDHT extends DHT {
   }
 
   findPeer(publicKey, opts = {}) {
-    const target = opts.hash === false ? publicKey : hash(publicKey)
+    const target = opts.hash === false ? publicKey : identityDigest(publicKey)
     opts = { ...opts, map: mapFindPeer }
     return this.query({ target, command: COMMANDS.FIND_PEER, value: null }, opts)
   }
@@ -305,8 +305,7 @@ class HyperDHT extends DHT {
 
     opts = { ...opts, map: mapMutable, commit: refresh ? commit : null }
 
-    const target = b4a.allocUnsafe(32)
-    sodium.crypto_generichash(target, publicKey)
+    const target = identityDigest(publicKey)
 
     const userSeq = opts.seq || 0
     const query = this.query(
@@ -354,8 +353,7 @@ class HyperDHT extends DHT {
   async mutablePut(keyPair, value, opts = {}) {
     const signMutable = opts.signMutable || Persistent.signMutable
 
-    const target = b4a.allocUnsafe(32)
-    sodium.crypto_generichash(target, keyPair.publicKey)
+    const target = identityDigest(keyPair.publicKey)
 
     const seq = opts.seq || 0
     const signature = await signMutable(seq, value, keyPair)
