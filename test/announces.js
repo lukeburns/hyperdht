@@ -3,6 +3,7 @@ const b4a = require('b4a')
 const cenc = require('compact-encoding')
 const messages = require('../lib/messages.js')
 const { swarm, toArray } = require('./helpers')
+const createTestnet = require('../testnet')
 const DHT = require('../')
 const HyperDHT = require('../')
 const { COMMANDS } = require('../lib/constants.js')
@@ -283,4 +284,26 @@ test('refresh-only announce does not crash persistent node', async function (t) 
   await new Promise((resolve) => setTimeout(resolve, 200))
 
   t.pass('no remote crash')
+})
+
+test('many large-key announces: lookup still decodes (MTU-capped reply)', async function (t) {
+  const testnet = await createTestnet(3, { teardown: t.teardown })
+  const { bootstrap } = testnet
+  const a = new DHT({ bootstrap, firewalled: false })
+  const b = new DHT({ bootstrap, firewalled: false })
+  t.teardown(async () => {
+    await a.destroy()
+    await b.destroy()
+  })
+  await a.fullyBootstrapped()
+  await b.fullyBootstrapped()
+  const target = DHT.hash(Buffer.from('many-pq-announces-same-target'))
+  for (let i = 0; i < 4; i++) {
+    const kp = DHT.keyPair()
+    await a.announce(target, kp, []).finished()
+  }
+  const out = await toArray(b.lookup(target))
+  t.ok(out.length > 0, 'lookup stream has nodes')
+  const withPeers = out.find((n) => n.peers && n.peers.length > 0)
+  t.ok(withPeers, 'at least one reply with decoded peers (no oversized-truncation failure)')
 })
