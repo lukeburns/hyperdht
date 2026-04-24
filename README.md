@@ -15,6 +15,8 @@ and is mainly used to facilitate finding and connecting to peers using end to en
 
 As of the post-quantum cutover, `hyperdht` defaults to PQ key material and PQ Noise handshakes for peer transport.
 
+To handle larger PQ handshake payloads reliably over DHT RPC transport, peer handshakes are chunked and reassembled in both directions when needed.
+
 ## Usage
 
 To try it out, first instantiate a DHT instance
