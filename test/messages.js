@@ -6,7 +6,7 @@ test('basic noise payload', function (t) {
   const state = { start: 0, end: 0, buffer: null }
 
   const c = {
-    version: 1,
+    version: 2,
     error: 0,
     firewall: 0,
     holepunch: null,
@@ -38,7 +38,7 @@ test('noise payload with holepunch and addresses', function (t) {
   const state = { start: 0, end: 0, buffer: null }
 
   const c = {
-    version: 1,
+    version: 2,
     error: 0,
     firewall: 2,
     holepunch: {
@@ -80,7 +80,7 @@ test('noise payload with relayAddresses', function (t) {
   const state = { start: 0, end: 0, buffer: null }
 
   const c = {
-    version: 1,
+    version: 2,
     error: 0,
     firewall: 2,
     holepunch: null,
@@ -114,7 +114,7 @@ test('noise payload only addresses', function (t) {
   const state = { start: 0, end: 0, buffer: null }
 
   const c = {
-    version: 1,
+    version: 2,
     error: 0,
     firewall: 2,
     holepunch: null,
@@ -148,7 +148,7 @@ test('noise payload ipv6', function (t) {
   const state = { start: 0, end: 0, buffer: null }
 
   const c = {
-    version: 1,
+    version: 2,
     error: 0,
     firewall: 2,
     holepunch: null,
@@ -179,14 +179,14 @@ test('noise payload ipv6', function (t) {
 })
 
 test('noise payload newer version', function (t) {
-  // version 2 with some "version specific" data
-  const newer = Buffer.from([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16])
+  // version 3 with some "version specific" data
+  const newer = Buffer.from([3, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16])
   const state = { start: 0, end: newer.byteLength, buffer: newer }
 
   const d = m.noisePayload.decode(state)
 
   t.alike(d, {
-    version: 2,
+    version: 3,
     error: 0,
     firewall: 0,
     holepunch: null,

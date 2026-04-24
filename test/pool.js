@@ -5,6 +5,7 @@ test('connection pool, client side', async function (t) {
   const [a, b] = await swarm(t)
 
   const server = a.createServer((socket) => {
+    socket.on('error', noop)
     t.pass('connection on server')
     socket.end()
   })
@@ -38,6 +39,7 @@ test('connection pool, server side', async function (t) {
   pool.on('connection', () => t.pass('connection on pool'))
 
   const server = a.createServer({ pool }, (socket) => {
+    socket.on('error', noop)
     t.pass('connection on server')
     socket.end()
   })
@@ -45,11 +47,13 @@ test('connection pool, server side', async function (t) {
   await server.listen()
 
   const open = t.test('open')
-  open.plan(2)
+  open.plan(1)
   let atLeastOneOpen = false
+  const sockets = []
 
   {
     const socket = b.connect(server.publicKey)
+    sockets.push(socket)
     socket
       .on('open', () => {
         if (atLeastOneOpen) return
@@ -57,13 +61,12 @@ test('connection pool, server side', async function (t) {
         open.pass('1st stream opened')
         atLeastOneOpen = true
       })
-      .on('error', () => {
-        open.pass('1st stream errored')
-      })
+      .on('error', noop)
       .end()
   }
   {
     const socket = b.connect(server.publicKey)
+    sockets.push(socket)
     socket
       .on('open', () => {
         if (atLeastOneOpen) return
@@ -71,14 +74,13 @@ test('connection pool, server side', async function (t) {
         open.pass('2nd stream opened')
         atLeastOneOpen = true
       })
-      .on('error', () => {
-        open.pass('2nd stream errored')
-      })
+      .on('error', noop)
       .end()
   }
 
   await open
   t.ok(atLeastOneOpen, 'verify one client opened')
+  for (const socket of sockets) socket.destroy()
 
   await server.close()
 })
@@ -93,6 +95,7 @@ test('connection pool, client and server side', async function (t) {
   bPool.on('connection', () => t.pass('connection on pool b'))
 
   const server = a.createServer({ pool: aPool }, (socket) => {
+    socket.on('error', noop)
     t.pass('connection on server')
     socket.end()
   })
@@ -113,3 +116,5 @@ test('connection pool, client and server side', async function (t) {
 
   await server.close()
 })
+
+function noop() {}

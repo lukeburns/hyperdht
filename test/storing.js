@@ -24,7 +24,7 @@ test('mutable put - get', async function (t) {
 
   const put = await nodes[30].mutablePut(keyPair, Buffer.from('testing'))
 
-  t.is(put.signature.length, 64)
+  t.is(put.signature.length, 32)
   t.is(put.seq, 0)
 
   const res = await nodes[3].mutableGet(keyPair.publicKey)
@@ -47,12 +47,12 @@ test('mutable put - put - get', async function (t) {
 
   const put = await nodes[30].mutablePut(keyPair, Buffer.from('testing'))
 
-  t.is(put.signature.length, 64)
+  t.is(put.signature.length, 32)
   t.is(put.seq, 0)
 
   const put2 = await nodes[25].mutablePut(keyPair, Buffer.from('testing two'), { seq: 2 })
 
-  t.is(put2.signature.length, 64)
+  t.is(put2.signature.length, 32)
   t.is(put2.seq, 2)
 
   const res = await nodes[3].mutableGet(keyPair.publicKey)

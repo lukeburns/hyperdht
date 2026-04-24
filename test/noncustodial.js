@@ -96,11 +96,9 @@ function createSecretStream(isInitiator, rawSocket, opts) {
 }
 
 function signAnnounce(keyPair) {
-  return (target, token, id, data) =>
-    Persistent.signAnnounce(target, token, id, data, keyPair.secretKey)
+  return (target, token, id, data) => Persistent.signAnnounce(target, token, id, data, keyPair)
 }
 
 function signUnannounce(keyPair) {
-  return (target, token, id, data) =>
-    Persistent.signUnannounce(target, token, id, data, keyPair.secretKey)
+  return (target, token, id, data) => Persistent.signUnannounce(target, token, id, data, keyPair)
 }
