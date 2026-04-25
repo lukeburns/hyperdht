@@ -1,6 +1,6 @@
 const test = require('brittle')
 const safetyCatch = require('safety-catch')
-const hypCrypto = require('hypercore-crypto')
+const hypCrypto = require('hyperswarm-crypto')
 const { swarm } = require('./helpers')
 
 test('Can destroy a DHT node while server.listen() is called', async function (t) {
@@ -34,9 +34,9 @@ test('Cannot listen on multiple servers with the same keypair', async function (
   await s1.listen()
   await t.exception(async () => await s2.listen(), /KEYPAIR_ALREADY_USED/)
 
-  const keyPair = hypCrypto.keyPair()
+  const keyPair = hypCrypto.createKeyPair()
 
   await s3.listen(keyPair)
   await t.exception(async () => await s4.listen(keyPair), /KEYPAIR_ALREADY_USED/)
-  await s5.listen(hypCrypto.keyPair())
+  await s5.listen(hypCrypto.createKeyPair())
 })
