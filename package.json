@@ -1,6 +1,6 @@
 {
   "name": "@lukeburns/hyperdht",
-  "version": "6.31.1",
+  "version": "6.31.2",
   "description": "The DHT powering Hyperswarm",
   "main": "index.js",
   "browser": "browser.js",
